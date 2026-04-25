@@ -1,0 +1,5 @@
+{
+  "api_keys": ["AIzaSyDCbnsEvGEmQUwe4fDjRjyaDNR2AcwDoU0", "AIzaSyA1cT8_BEmxZsU5p1M4ySxICc32JSdtrNM", "AIzaSyDopoN0WGWu-uYo8f6W0iFsSgrWnw7TV3s"],
+  "base_url": "https://generativelanguage.googleapis.com/v1beta/",
+  "model": "gemini-2.5-flash"
+}

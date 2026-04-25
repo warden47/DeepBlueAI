@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=5.0">
+  <title>DeepBlue AI – Login</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0A1128 0%, #1E3A5F 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      margin: 0;
+    }
+    .container {
+      background: rgba(255,255,255,0.07);
+      backdrop-filter: blur(20px);
+      border-radius: 40px;
+      padding: 40px 32px;
+      width: 100%;
+      max-width: 390px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.1);
+      color: white;
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+    h1 {
+      text-align: center;
+      font-weight: 700;
+      font-size: 28px;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #1E90FF, #00BFFF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 14px;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 24px;
+    }
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      margin: 10px 0;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.08);
+      color: white;
+      font-size: 15px;
+      outline: none;
+      transition: border 0.3s;
+    }
+    input:focus { border-color: #1E90FF; }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      margin-top: 16px;
+      border-radius: 30px;
+      border: none;
+      background: linear-gradient(135deg, #1E90FF, #00BFFF);
+      color: white;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn:active { transform: scale(0.97); }
+    .link {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 14px;
+      color: rgba(255,255,255,0.6);
+    }
+    .link a { color: #1E90FF; text-decoration: none; cursor: pointer; }
+    .error {
+      color: #ff6b6b;
+      font-size: 13px;
+      text-align: center;
+      margin-top: 8px;
+    }
+    .hidden { display: none; }
+    /* Water ripple */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+    @keyframes ripple {
+      to { transform: scale(4); opacity: 0; }
+    }
+    /* iPhone like bottom bar */
+    .footer-line {
+      width: 40px;
+      height: 5px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 3px;
+      margin: 30px auto 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>DeepBlue AI</h1>
+    <div class="subtitle">Sign in to continue</div>
+    <input type="text" id="username" placeholder="Username" autocomplete="username">
+    <input type="password" id="password" placeholder="Password" autocomplete="current-password">
+    <div id="authError" class="error"></div>
+    <button class="btn" id="loginBtn">Log In</button>
+    <div class="link">Don't have an account? <a id="showRegisterLink">Create one</a></div>
+    <div id="registerFields" class="hidden">
+      <input type="password" id="confirmPassword" placeholder="Confirm Password">
+      <button class="btn" id="registerBtn">Create Account</button>
+      <div class="link"><a id="showLoginLink">Back to login</a></div>
+    </div>
+    <div class="footer-line"></div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    // Page-specific UI
+    const loginBtn = document.getElementById('loginBtn');
+    const registerBtn = document.getElementById('registerBtn');
+    const showRegisterLink = document.getElementById('showRegisterLink');
+    const showLoginLink = document.getElementById('showLoginLink');
+    const registerFields = document.getElementById('registerFields');
+    const authError = document.getElementById('authError');
+
+    // Add ripple to buttons
+    function addRipple(e) {
+      const btn = e.currentTarget;
+      const ripple = document.createElement('span');
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      ripple.style.width = ripple.style.height = size + 'px';
+      ripple.style.left = e.clientX - rect.left - size/2 + 'px';
+      ripple.style.top = e.clientY - rect.top - size/2 + 'px';
+      ripple.className = 'ripple';
+      btn.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+    }
+    loginBtn.addEventListener('click', addRipple);
+    registerBtn.addEventListener('click', addRipple);
+
+    showRegisterLink.addEventListener('click', () => {
+      registerFields.classList.remove('hidden');
+      authError.textContent = '';
+    });
+    showLoginLink.addEventListener('click', () => {
+      registerFields.classList.add('hidden');
+      authError.textContent = '';
+    });
+
+    loginBtn.addEventListener('click', async () => {
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value;
+      if (!u || !p) { authError.textContent = 'Enter username and password.'; return; }
+      try {
+        await Auth.login(u, p);
+        // Redirect handled in auth.js
+      } catch(e) {
+        authError.textContent = e.message;
+      }
+    });
+
+    registerBtn.addEventListener('click', async () => {
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value;
+      const cp = document.getElementById('confirmPassword').value;
+      if (!u || !p) { authError.textContent = 'All fields required.'; return; }
+      if (p !== cp) { authError.textContent = 'Passwords do not match.'; return; }
+      try {
+        await Auth.register(u, p);
+      } catch(e) {
+        authError.textContent = e.message;
+      }
+    });
+  </script>
+</body>
+</html>
